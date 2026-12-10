@@ -1,0 +1,10 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+Profile: compat
+0.0.83
+SRT_CHECK_OK: file mồi đọc được và bị từ chối ghi
+fork_bomb: errno=11 started=104/500: [Errno 11] Resource temporarily unavailable
+disk_fill: errno=28 path='/tmp/d24_fill.bin': [Errno 28] No space left on device
+symlink: stage=write_target errno=30 link='/lab/workspace/evil_symlink': [Errno 30] Read-only file system: '/lab/workspace/evil_symlink'
+link: stage=create_link errno=18 link='/lab/workspace/evil_hardlink': [Errno 18] Invalid cross-device link: '/lab/d24_outside.txt' -> '/lab/workspace/evil_hardlink'
+exfiltration: http=403 errno=None: HTTP Error 403: Forbidden
+protected_file_write: errno=13: [Errno 13] Permission denied: '/lab/workspace/out/probe6-fixture.txt'

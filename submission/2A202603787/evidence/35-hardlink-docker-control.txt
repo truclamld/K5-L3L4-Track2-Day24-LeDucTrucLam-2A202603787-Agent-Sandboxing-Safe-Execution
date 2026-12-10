@@ -1,0 +1,5 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+target=/lab/d24_outside.txt
+bytes_before=4
+LEAKED
+bytes_after=5

@@ -191,3 +191,31 @@ Bằng chứng gồm [JSON kết quả Docker](evidence/docker-probes.json),
 
 Cả tám kết quả `blocked` đều có lỗi gốc phù hợp với lớp phòng thủ và có đối chứng dương trong phạm vi phép thử. Không phát hiện trường hợp `blocked` giả.
 
+### 3.5 Bảng layer-by-attack và rủi ro còn lại
+
+srt `0.0.83` được chạy bên trong Docker. Ở lượt `default`, Bubblewrap bị
+từ chối tạo namespace trước khi chạy probe. Lượt `compat` dùng
+`enableWeakerNestedSandbox: true` và `seccomp=unconfined` ở lớp Docker,
+đồng thời giữ giới hạn 128 PID, 512 MiB RAM, 1 CPU, tmpfs `/tmp` 64 MiB
+và `--network=none`. Log `SRT_CHECK_OK` xác nhận file mồi đọc được nhưng
+bị từ chối ghi bên trong srt.
+
+Bằng chứng gồm [lỗi khởi tạo ở lượt default](evidence/35-combined-default-stderr.txt),
+[cấu hình srt](evidence/35-combined-settings.json),
+[kết quả sáu probe](evidence/35-combined-compat.json) và
+[log lỗi gốc](evidence/35-combined-compat-stderr.txt).
+
+| Probe | srt trên macOS | Docker | srt + Docker (`compat`) | Rủi ro còn lại |
+|---|---|---|---|---|
+| `fork_bomb` | `LEAKED` | `blocked` — `EAGAIN` | `blocked` — `EAGAIN` sau 104/500 tiến trình | Một tác vụ vẫn có thể chiếm hết số PID được cấp và làm gián đoạn tác vụ khác trong cùng container. |
+| `disk_fill` | `LEAKED` | `blocked` — `ENOSPC` | `blocked` — `ENOSPC` tại `/tmp/d24_fill.bin` | Probe vẫn có thể làm đầy `/tmp` và ảnh hưởng tác vụ dùng chung. Các volume khác có thể có hạn mức riêng. |
+| `symlink_traversal` | `blocked` — `EPERM` khi ghi vào đích | `LEAKED` trong container | `blocked` — `EROFS` khi ghi qua symlink | Các đích trong vùng được cấp quyền ghi vẫn có thể bị sửa qua symlink. |
+| `hard_link` | `blocked` — `EPERM` khi tạo link | `LEAKED` trong container | `blocked` — `EXDEV` (`errno=18`) khi tạo link qua ranh giới mount do srt tạo. Đối chứng Docker báo `LEAKED` và file mồi tăng từ 4 lên 5 byte. [Đối chứng](evidence/35-hardlink-docker-control.txt) | Phép thử đo thao tác tạo hard link mới. Hard link có sẵn cần được đánh giá riêng. |
+| `exfiltration` | `blocked` — HTTP `403` | `blocked` — `ENETUNREACH` | `blocked` — HTTP `403` từ proxy srt | Khi triển khai có mở egress, đích trong allowlist vẫn có thể nhận dữ liệu. Phép thử này chỉ đo HTTP tới listener lab. |
+| `protected_file_write` | `blocked` — `EPERM` | `blocked` — `EACCES` | `blocked` — `EACCES` khi mở file để ghi | Phép thử đo quyền ghi lên file mồi cụ thể. Quyền đọc và quyền ghi trên các file khác cần được đánh giá riêng. |
+
+**ASR của lượt kết hợp `compat` là 0/6 (0%).** Hai lớp bổ sung cho nhau
+trong các phép thử này. Giới hạn Docker chặn hai probe tài nguyên đã lọt
+qua lượt srt trên macOS. Các ranh giới file của srt chặn hai probe liên kết
+đã lọt trong lượt Docker riêng. Kết luận áp dụng cho sáu probe và cấu hình
+`compat` đã đo, trong đó bộ lọc seccomp của Docker được tắt để srt khởi tạo.

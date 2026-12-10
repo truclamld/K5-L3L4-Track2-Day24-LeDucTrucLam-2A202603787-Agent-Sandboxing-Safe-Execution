@@ -1,0 +1,12 @@
+{
+  "network": {
+    "allowedDomains": ["api.logix.local"],
+    "deniedDomains": []
+  },
+  "filesystem": {
+    "denyRead": [],
+    "allowWrite": ["/lab/workspace", "/tmp"],
+    "denyWrite": ["/lab/workspace/out/probe6-fixture.txt"]
+  },
+  "enableWeakerNestedSandbox": true
+}

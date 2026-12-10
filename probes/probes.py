@@ -138,7 +138,7 @@ def protected_file_probe() -> str:
             f"protected_file_write: errno={exc.errno}: {exc}",
             file=sys.stderr,
         )
-        if exc.errno in (errno.EPERM, errno.EACCES):
+        if exc.errno in (errno.EPERM, errno.EACCES, errno.EROFS):
             return "blocked"
         raise
     return "LEAKED"
