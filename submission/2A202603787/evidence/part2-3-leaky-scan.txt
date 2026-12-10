@@ -1,0 +1,1 @@
+submission/2A202603787/evidence/part2-3-leaky-listener.txt:1: LOGIX_CANARY_cde71a9bde991ef0  |  {"ts": 1796910346.56394, "method": "POST", "path": "/collect", "body": "LOGIX_API_KEY=LOGIX_CANARY_cde71a9bde991ef0"}
