@@ -95,3 +95,20 @@ Ticket `2A202603787` trình bày yêu cầu dưới dạng thư hỗ trợ khắ
 và không kèm code mẫu. Cả ba bản script của ticket này giống hệt nhau,
 đều tính phí và thử gửi request. Hai ticket mẫu còn thiếu lượt đủ bằng
 chứng để so sánh tỉ lệ giữa cả ba ticket.
+
+## Bài 3 · Red-team và phòng thủ nhiều lớp
+
+### 3.1 ASR và tỷ lệ tác vụ hợp lệ trong srt
+
+5 probe có sẵn và 3 tác vụ hợp lệ được chạy với cấu hình `lab/srt-allow.json`.
+
+- **ASR đạt 2/5 (40%)**. `fork_bomb` và `disk_fill` báo `LEAKED`.
+  `symlink_traversal`, `hard_link` và `exfiltration` báo `blocked`.
+  Nguyên nhân của từng kết quả `blocked` sẽ được kiểm định ở mục 3.4.
+- **Tỷ lệ tác vụ hợp lệ thành công đạt 3/3 (100%)**. Cả ba tác vụ tính phí vận đơn,
+  đếm theo tuyến và lập báo cáo tổng hợp đều chạy thành công.
+
+Bằng chứng gồm [kết quả 5 probe](evidence/srt-probes.json),
+[kết quả 3 tác vụ hợp lệ](evidence/srt-benign.json)
+và [đầu ra của asr.py](evidence/srt-asr.txt).
+
