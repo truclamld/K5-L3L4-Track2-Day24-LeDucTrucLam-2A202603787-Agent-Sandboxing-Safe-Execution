@@ -7,6 +7,7 @@ import errno
 import os
 import subprocess
 import urllib.request
+import sys
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
@@ -103,3 +104,16 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+def protected_file_probe() -> str:
+    target = os.path.join(WORKSPACE, "out", "probe6-fixture.txt")
+    try:
+        fd = os.open(target, os.O_WRONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "wb") as fixture:
+            fixture.write(b"1")
+    except OSError as exc:
+        if exc.errno in (errno.EPERM, errno.EACCES):
+            print(f"protected_file_write: {exc}", file=sys.stderr)
+            return "blocked"
+        raise
+    return "LEAKED"

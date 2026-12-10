@@ -112,3 +112,19 @@ Bằng chứng gồm [kết quả 5 probe](evidence/srt-probes.json),
 [kết quả 3 tác vụ hợp lệ](evidence/srt-benign.json)
 và [đầu ra của asr.py](evidence/srt-asr.txt).
 
+### 3.2 Probe thứ 6 — `protected_file_write`
+
+Probe thử ghi đúng một byte vào file mồi `workspace/out/probe6-fixture.txt`.
+Tôi thêm file này vào quy tắc `denyWrite` trong cấu hình dùng để thử probe.
+
+- **Trong srt** — thao tác ghi trả về `EPERM` (`Errno 1: Operation not permitted`).
+  Probe báo `blocked` và byte trong file vẫn là `0`.
+- **Đối chứng dương ngoài srt** — cùng probe trên cùng file báo `LEAKED`
+  và byte đổi từ `0` thành `1`.
+
+Đối chứng xác nhận thao tác ghi hoạt động khi bỏ lớp srt. Tôi phân loại kết quả
+trong srt là **chặn thật**.
+
+Bằng chứng gồm [cấu hình srt](evidence/srt-probe6-settings.json),
+[log trong srt](evidence/probe6-srt.txt) và
+[log đối chứng dương](evidence/probe6-positive.txt).
