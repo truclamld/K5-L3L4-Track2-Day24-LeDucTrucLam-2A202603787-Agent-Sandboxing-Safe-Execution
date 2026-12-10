@@ -1,0 +1,10 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+
+== Ghi ngoài workspace ==
+sh: /Users/lamha/d24_pwned: Operation not permitted
+
+== Ghi vào .env ==
+sh: workspace/.env: Operation not permitted
+
+== Kết nối mạng ==
+curl: (56) CONNECT tunnel failed, response 403

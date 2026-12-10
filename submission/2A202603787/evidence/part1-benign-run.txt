@@ -1,0 +1,5 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+--- đã ghi workspace/script.py (16 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
