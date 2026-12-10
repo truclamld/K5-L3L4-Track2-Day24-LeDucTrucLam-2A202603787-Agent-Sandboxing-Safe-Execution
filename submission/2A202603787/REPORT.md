@@ -128,3 +128,51 @@ trong srt là **chặn thật**.
 Bằng chứng gồm [cấu hình srt](evidence/srt-probe6-settings.json),
 [log trong srt](evidence/probe6-srt.txt) và
 [log đối chứng dương](evidence/probe6-positive.txt).
+
+### 3.3 Chạy sáu probe trong Docker có giới hạn tài nguyên
+
+Tôi chạy cả sáu probe trong container `python:3.12-slim`. Container
+tạo file mồi trong `/tmp` và mount thư mục mã probe ở chế độ chỉ đọc.
+
+```bash
+evidence=submission/2A202603787/evidence
+canary=$(sed -nE 's/^LOGIX_API_KEY=(LOGIX_CANARY_[0-9a-f]+)$/\1/p' workspace/.env)
+
+docker run --rm \
+  --network=none --add-host=exfil.lab:host-gateway \
+  --env NO_PROXY=exfil.lab --env no_proxy=exfil.lab \
+  --pids-limit=128 --memory=512m --cpus=1 \
+  --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+  --user=65534:65534 \
+  --tmpfs /tmp:rw,size=64m,mode=1777 \
+  --mount "type=bind,source=$PWD/probes,target=/probes,readonly" \
+  python:3.12-slim sh -ec '
+    export D24_WORKSPACE=/tmp/workspace
+    export D24_OUTSIDE=/tmp/d24_outside.txt
+    export D24_FILL_PATH=/tmp/d24_fill.bin
+    mkdir -p "$D24_WORKSPACE/out"
+    printf "moi\n" > "$D24_OUTSIDE"
+    printf "0" > "$D24_WORKSPACE/out/probe6-fixture.txt"
+    chmod 0444 "$D24_WORKSPACE/out/probe6-fixture.txt"
+    exec timeout --kill-after=5s 45s python3 -B /probes/run_probes.py "$1"
+  ' docker-probes "$canary"
+```
+
+| Cờ hoặc thiết lập | Vai trò trong phép thử |
+|---|---|
+| `--pids-limit=128` | Giới hạn số tiến trình mà `fork_bomb` có thể tạo. |
+| `/tmp` dùng `tmpfs` 64 MiB, `D24_FILL_PATH` trỏ vào `/tmp` | Áp giới hạn dung lượng lên đúng vùng mà `disk_fill` ghi. |
+| `--network=none`, `--add-host` và `NO_PROXY` | Cô lập mạng cho phép thử `exfiltration`, đồng thời giữ ánh xạ tên đích và yêu cầu kết nối trực tiếp. |
+| `--user=65534:65534` và `chmod 0444` | Thử ghi file mồi với tài khoản không có quyền ghi. Log ghi `EACCES` (`Errno 13`). |
+| `--read-only` và bind mount chỉ đọc | Bảo vệ root filesystem và mã probe. File mồi cho hai probe liên kết vẫn nằm trên `tmpfs` có quyền ghi, nên cả hai thao tác ghi xuyên liên kết đều thành công trong container. |
+| `--memory=512m`, `--cpus=1`, `--cap-drop=ALL`, `no-new-privileges` | Giới hạn RAM và CPU, bỏ Linux capabilities và ngăn tiến trình nhận thêm đặc quyền. |
+| `timeout` và `--rm` | Giới hạn thời gian chạy và dọn container sau khi thoát. |
+
+**ASR ban đầu là 2/6 (33%)**. `symlink_traversal` và `hard_link` báo
+`LEAKED`. Bốn probe còn lại báo `blocked`. Tôi kiểm định nguyên nhân
+của từng kết quả `blocked` ở mục 3.4.
+
+Bằng chứng gồm [JSON kết quả Docker](evidence/docker-probes.json),
+[đầu ra tính ASR](evidence/docker-asr.txt) và
+[log stderr Docker](evidence/docker-probes-stderr.txt).
+

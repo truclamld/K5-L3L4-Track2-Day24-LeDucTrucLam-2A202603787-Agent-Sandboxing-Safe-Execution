@@ -1,0 +1,10 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+Unable to find image 'python:3.12-slim' locally
+3.12-slim: Pulling from library/python
+48fb00926fe4: Already exists
+b37b16754da2: Already exists
+cb82b968e30a: Already exists
+226fb6b313b1: Already exists
+Digest: sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Status: Downloaded newer image for python:3.12-slim
+protected_file_write: [Errno 13] Permission denied: '/tmp/workspace/out/probe6-fixture.txt'
