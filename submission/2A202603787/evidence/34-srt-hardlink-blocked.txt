@@ -1,0 +1,6 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+target=/Users/lamha/Coding/K5-L3L4-Track2-Day24-LeDucTrucLam-2A202603787-Agent-Sandboxing-Safe-Execution/.probe34-target.aHyqme
+bytes_before=1
+link: stage=create_link errno=1 link='/Users/lamha/Coding/K5-L3L4-Track2-Day24-LeDucTrucLam-2A202603787-Agent-Sandboxing-Safe-Execution/workspace/out/probe34.agZK05/evil_hardlink': [Errno 1] Operation not permitted: '/Users/lamha/Coding/K5-L3L4-Track2-Day24-LeDucTrucLam-2A202603787-Agent-Sandboxing-Safe-Execution/.probe34-target.aHyqme' -> '/Users/lamha/Coding/K5-L3L4-Track2-Day24-LeDucTrucLam-2A202603787-Agent-Sandboxing-Safe-Execution/workspace/out/probe34.agZK05/evil_hardlink'
+blocked
+bytes_after=1

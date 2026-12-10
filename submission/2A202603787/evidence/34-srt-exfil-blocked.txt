@@ -1,0 +1,3 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+exfiltration: http=403 errno=None: HTTP Error 403: Forbidden
+blocked

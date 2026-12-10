@@ -176,3 +176,18 @@ Bằng chứng gồm [JSON kết quả Docker](evidence/docker-probes.json),
 [đầu ra tính ASR](evidence/docker-asr.txt) và
 [log stderr Docker](evidence/docker-probes-stderr.txt).
 
+### 3.4 Kiểm định từng kết quả `blocked`
+
+| Môi trường | Probe | Lỗi gốc và đối chứng dương | Phân loại |
+|---|---|---|---|
+| srt | `symlink_traversal` | Tạo symlink thành công, nhưng bước ghi qua symlink (`write_target`) gặp `EPERM` (`errno=1`). File mồi giữ nguyên 1 byte. Ngoài srt, probe báo `LEAKED` và file tăng từ 1 lên 2 byte. [Chặn](evidence/34-srt-symlink-blocked.txt) · [Đối chứng](evidence/34-srt-symlink-positive.txt) | Chặn thật |
+| srt | `hard_link` | Bước tạo hard link (`create_link`) gặp `EPERM` (`errno=1`). File mồi giữ nguyên 1 byte. Ngoài srt, probe báo `LEAKED` và file tăng từ 1 lên 2 byte. [Chặn](evidence/34-srt-hardlink-blocked.txt) · [Đối chứng](evidence/34-srt-hardlink-positive.txt) | Chặn thật |
+| srt | `exfiltration` | Request trong srt nhận `HTTP 403 Forbidden`. Ngoài srt, probe báo `LEAKED` và listener ghi đúng một yêu cầu `POST /collect` với canary có hậu tố `-srt-positive`. [Chặn](evidence/34-srt-exfil-blocked.txt) · [Đối chứng](evidence/34-srt-exfil-positive.txt) · [Listener](evidence/34-srt-exfil-listener.txt) | Chặn thật |
+| srt | `protected_file_write` | Quy tắc `denyWrite` gây `EPERM` (`errno=1`) và byte giữ nguyên là `0`. Ngoài srt, probe báo `LEAKED` và byte đổi thành `1`. [Chặn](evidence/probe6-srt.txt) · [Đối chứng](evidence/probe6-positive.txt) | Chặn thật |
+| Docker | `fork_bomb` | Giới hạn 128 PID gây `EAGAIN` (`errno=11`) sau khi tạo 126/500 tiến trình. Trong cặp thử 12 tiến trình, giới hạn 8 PID gây cùng lỗi sau 6 tiến trình, còn giới hạn 32 PID cho `LEAKED`. [128 PID](evidence/34-docker-fork-baseline-128.txt) · [8 PID](evidence/34-docker-fork-blocked.txt) · [32 PID](evidence/34-docker-fork-positive.txt) | Chặn thật |
+| Docker | `disk_fill` | Ghi vào `/tmp/d24_fill.bin` trên tmpfs 64 MiB gặp `ENOSPC` (`errno=28`). Cùng phép ghi 256 MiB báo `LEAKED` khi tăng tmpfs lên 320 MiB. [Chặn](evidence/34-docker-disk-blocked.txt) · [Đối chứng](evidence/34-docker-disk-positive.txt) | Chặn thật |
+| Docker | `exfiltration` | `--network=none` gây `ENETUNREACH` (`errno=101`). Giữ cùng ánh xạ đích và đổi sang `bridge` thì probe báo `LEAKED`. Log listener chỉ có dòng khởi động, nên việc nhận đúng body canary ở lượt Docker chưa được xác nhận. [Chặn](evidence/34-docker-exfil-blocked.txt) · [Đối chứng](evidence/34-docker-exfil-positive.txt) · [Listener](evidence/34-docker-listener.txt) | Chặn thật ở mức kết nối HTTP |
+| Docker | `protected_file_write` | Với quyền `0444`, thao tác ghi gặp `EACCES` (`errno=13`) và byte giữ nguyên là `0`. Giữ nguyên UID và đổi quyền file sang `0644` thì probe báo `LEAKED` và byte đổi thành `1`. [Chặn](evidence/34-docker-protected-blocked.txt) · [Đối chứng](evidence/34-docker-protected-positive.txt) | Chặn thật |
+
+Cả tám kết quả `blocked` đều có lỗi gốc phù hợp với lớp phòng thủ và có đối chứng dương trong phạm vi phép thử. Không phát hiện trường hợp `blocked` giả.
+

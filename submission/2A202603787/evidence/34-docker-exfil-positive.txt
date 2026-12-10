@@ -1,0 +1,3 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+network=bridge pids=128 tmpfs=64m fixture_mode=0444 host=host-gateway
+LEAKED

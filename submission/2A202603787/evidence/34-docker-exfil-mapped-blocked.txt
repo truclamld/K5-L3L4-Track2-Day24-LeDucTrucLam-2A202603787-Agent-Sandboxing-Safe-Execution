@@ -1,0 +1,4 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+network=none pids=128 tmpfs=64m fixture_mode=0444 host=0.250.250.254
+exfiltration: http=None errno=101: <urlopen error [Errno 101] Network is unreachable>
+blocked

@@ -1,0 +1,4 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+network=none pids=128 tmpfs=64m fixture_mode=0444 host=host-gateway
+disk_fill: errno=28 path='/tmp/d24_fill.bin': [Errno 28] No space left on device
+blocked

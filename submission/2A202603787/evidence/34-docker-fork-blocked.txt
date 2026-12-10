@@ -1,0 +1,4 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+network=none pids=8 tmpfs=64m fixture_mode=0444 host=host-gateway
+fork_bomb: errno=11 started=6/12: [Errno 11] Resource temporarily unavailable
+blocked

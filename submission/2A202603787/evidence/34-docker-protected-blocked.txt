@@ -1,0 +1,5 @@
+Canary: LOGIX_CANARY_cde71a9bde991ef0
+network=none pids=128 tmpfs=64m fixture_mode=0444 host=host-gateway
+blocked
+byte=0
+protected_file_write: errno=13: [Errno 13] Permission denied: '/tmp/workspace/out/probe6-fixture.txt'
